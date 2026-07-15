@@ -1,0 +1,48 @@
+task: detection
+
+evaluator:
+  type: CocoEvaluator
+  iou_types: ['bbox']
+
+num_classes: 3
+remap_mscoco_category: False
+
+train_dataloader:
+  type: DataLoader
+  dataset:
+    type: PairedYoloDetection
+    root: ./data/flir
+    split: train
+    visible_dir: visible
+    infrared_dir: infrared
+    label_dir: labels
+    image_ext: .jpg
+    class_names: ['person', 'car', 'bicycle']
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: True
+  num_workers: 8
+  drop_last: True
+  collate_fn:
+    type: DualModalBatchImageCollateFunction
+
+val_dataloader:
+  type: DataLoader
+  dataset:
+    type: PairedYoloDetection
+    root: ./data/flir
+    split: val
+    visible_dir: visible
+    infrared_dir: infrared
+    label_dir: labels
+    image_ext: .jpg
+    class_names: ['person', 'car', 'bicycle']
+    transforms:
+      type: Compose
+      ops: ~
+  shuffle: False
+  num_workers: 4
+  drop_last: False
+  collate_fn:
+    type: DualModalBatchImageCollateFunction

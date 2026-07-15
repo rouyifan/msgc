@@ -1,0 +1,86 @@
+__include__: [
+  '../dataset/flir3c_dual_detection.yml',
+  '../runtime.yml',
+  './include/dataloader.yml',
+  './include/optimizer.yml',
+  './include/rtdetrv2_r50vd.yml',
+]
+
+output_dir: ./output/rtdetrv2_r18vd_24e_flir3c_msgc
+
+RTDETR:
+  backbone: DualPResNetFusion
+  encoder: HybridEncoder
+  decoder: RTDETRTransformerv2
+
+DualPResNetFusion:
+  depth: 18
+  variant: d
+  return_idx: [1, 2, 3]
+  num_stages: 4
+  freeze_at: 0
+  freeze_norm: True
+  pretrained: False
+  fusion_type: msgc
+  msgc_hidden_dim: 128
+  msgc_groups: 16
+  msgc_rho_max: 0.15
+  msgc_rho_init: 0.02
+  msgc_layers: 1
+  msgc_edge_dropout: 0.1
+  msgc_freq_detach: True
+  msgc_node_stats: avg_max_freq_lh
+  msgc_freq_descriptor: fft
+  msgc_freq_mask_mode: hard
+  msgc_cross_scale_edges: False
+  msgc_relation_gate: False
+  msgc_freq_relation: False
+  msgc_hf_exchange_mode: none
+  graph_dropout: 0.0
+
+HybridEncoder:
+  in_channels: [128, 256, 512]
+  hidden_dim: 256
+  expansion: 0.5
+
+RTDETRTransformerv2:
+  feat_channels: [256, 256, 256]
+  feat_strides: [8, 16, 32]
+  hidden_dim: 256
+  num_levels: 3
+  num_layers: 3
+  num_queries: 300
+  num_denoising: 100
+  label_noise_ratio: 0.5
+  box_noise_scale: 1.0
+  eval_idx: -1
+  num_points: [4, 4, 4]
+  cross_attn_method: default
+  query_select_method: default
+
+epoches: 24
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?=.*(?:fusion_blocks|graph_fusion_blocks|fusion_controller))(?!.*norm).*$'
+      lr: 0.0001
+    -
+      params: '^(?=.*backbone)(?!.*(?:fusion_blocks|graph_fusion_blocks|fusion_controller))(?!.*norm).*$'
+      lr: 0.00001
+    -
+      params: '^(?=.*(?:encoder|decoder|backbone))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.0
+  lr: 0.0001
+  betas: [0.9, 0.999]
+  weight_decay: 0.0001
+
+lr_scheduler:
+  type: MultiStepLR
+  milestones: [17]
+  gamma: 0.1
+
+lr_warmup_scheduler:
+  type: LinearWarmup
+  warmup_duration: 500
