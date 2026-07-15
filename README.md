@@ -17,8 +17,8 @@ The three calibrated feature maps are passed to the standard RT-DETRv2 HybridEnc
 ## Installation
 
 ```bash
-git clone https://github.com/<YOUR_USERNAME>/MSGC-RTDETR.git
-cd MSGC-RTDETR
+git clone https://github.com/rouyifan/msgc.git
+cd msgc
 
 conda create -n msgc python=3.10 -y
 conda activate msgc
